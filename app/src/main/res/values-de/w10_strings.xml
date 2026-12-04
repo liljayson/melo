@@ -1,28 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="w10_continue">Weiterhören</string>
-    <string name="w10_library">Bibliothek</string>
-    <string name="w10_search">Suche</string>
-    <string name="w10_liked">Gefällt mir</string>
-    <string name="w10_playlists">Playlists</string>
-    <string name="w10_mix">Mix des Tages</string>
-    <string name="w10_downloads">Downloads</string>
-    <string name="w10_new">Neu für dich</string>
-    <string name="w10_now">LÄUFT GERADE</string>
-    <string name="w10_music">MUSIK</string>
     <string name="w10_songs">Songs</string>
     <string name="w10_albums">Alben</string>
     <string name="w10_artists">Künstler</string>
-    <string name="w10_size">Größe</string>
-    <string name="w10_unpin">Lösen</string>
-    <string name="w10_reset">Zurücksetzen</string>
-    <string name="w10_done">Fertig</string>
-    <string name="w10_hint_hold">Kachel gedrückt halten zum Anordnen.</string>
-    <string name="w10_hint_drag">Kachel ziehen zum Verschieben.</string>
-    <string name="w10_soon">Kommt noch</string>
-    <string name="w10_empty">Noch nichts da. Such einen Song und spiel ihn ab.</string>
-    <string name="w10_menu">Menü</string>
-    <string name="w10_more">Mehr</string>
     <string name="w10_like">Gefällt mir</string>
-    <string name="w10_settings">Einstellungen</string>
 </resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="m_start">Accueil</string>
+    <string name="m_explore">Explorer</string>
+    <string name="m_library">Bibliothèque</string>
+    <string name="m_now">En cours</string>
+    <string name="m_search">Rechercher</string>
+    <string name="m_liked">Titres aimés</string>
+    <string name="m_playlists">Playlists</string>
+    <string name="m_history">Écoutés récemment</string>
+    <string name="m_up_next">À suivre</string>
+    <string name="m_lyrics">Paroles</string>
+    <string name="m_related">Similaires</string>
+    <string name="m_quick">Sélection rapide</string>
+    <string name="m_sign_in">Se connecter avec Google</string>
+    <string name="m_sign_out">Se déconnecter</string>
+    <string name="m_equalizer">Égaliseur</string>
+    <string name="m_settings">Paramètres</string>
+    <string name="m_menu">Menu</string>
+    <string name="m_loading">Chargement…</string>
+    <string name="m_nothing">Rien pour le moment.</string>
+    <string name="m_retry">Réessayer</string>
+    <string name="m_shuffle">Lecture aléatoire</string>
+    <string name="m_all">Tout</string>
+    <string name="m_repeat">Répéter</string>
+</resources>

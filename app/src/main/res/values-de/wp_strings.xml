@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="wp_title">musik</string>
-    <string name="wp_now">läuft gerade</string>
-    <string name="wp_mine">meine musik</string>
-    <string name="wp_recent">zuletzt</string>
-    <string name="wp_search">suche</string>
-</resources>
