@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
@@ -37,6 +39,7 @@ import `in`.melo.data.YouTubeHomeShelf
 import `in`.melo.presentation.screens.W10Body
 import `in`.melo.presentation.screens.W10Note
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 @Composable
 private fun Busy(busy: Boolean) {
@@ -140,16 +143,18 @@ internal fun LibraryPage(model: MeloModel, open: (Music) -> Unit, signIn: () -> 
     val recent by model.recent.collectAsStateWithLifecycle()
     val loading by model.youTubeLoading.collectAsStateWithLifecycle()
     LaunchedEffect(online, account) { model.refreshYouTubeLibrary() }
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val pager = rememberPagerState { 4 }
+    val scope = rememberCoroutineScope()
     var showLiked by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = showLiked) { showLiked = false }
     val songs = (liked + recent + library.tracks).filter { it.kind == MusicKind.Track }.distinctBy { it.id }
     Column {
         Pivot(
             listOf(R.string.m_playlists, R.string.w10_songs, R.string.w10_albums, R.string.w10_artists).map { stringResource(it) },
-            tab,
-        ) { tab = it; showLiked = false }
+            pager.currentPage,
+        ) { showLiked = false; scope.launch { pager.animateScrollToPage(it) } }
         Busy(loading)
+        HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = !showLiked) { shown ->
         LazyColumn(Modifier.fillMaxSize()) {
             when {
                 showLiked -> {
@@ -157,16 +162,22 @@ internal fun LibraryPage(model: MeloModel, open: (Music) -> Unit, signIn: () -> 
                     if (liked.isEmpty()) item { Hint(stringResource(R.string.m_nothing)) }
                     items(liked) { MusicRow(it, open) }
                 }
-                tab == 0 -> {
+                shown == 0 -> {
                     item { ActionRow(Glyph.Heart, stringResource(R.string.m_liked)) { showLiked = true } }
                     if (account == null) item { ActionRow(Glyph.Library, stringResource(R.string.m_sign_in), signIn) }
                     items((playlists + library.items.filter { it.kind == MusicKind.Playlist }).distinctBy { it.id }) { MusicRow(it, open) }
                 }
-                tab == 1 -> {
+                shown == 1 -> {
                     if (songs.isEmpty()) item { Hint(stringResource(R.string.m_nothing)) }
-                    items(songs) { MusicRow(it, open) }
+                    // Sorted, with a letter before each group.
+                    songs.sortedBy { it.title.lowercase() }
+                        .groupBy { song -> song.title.firstOrNull()?.takeIf { it.isLetter() }?.uppercaseChar() ?: '#' }
+                        .forEach { (letter, group) ->
+                            item { LetterTile(letter) }
+                            items(group) { MusicRow(it, open) }
+                        }
                 }
-                tab == 2 -> {
+                shown == 2 -> {
                     val saved = library.items.filter { it.kind == MusicKind.Album }
                     val names = songs.filter { it.album.isNotBlank() }.distinctBy { it.album }
                         .filter { song -> saved.none { it.title == song.album } }
@@ -183,6 +194,7 @@ internal fun LibraryPage(model: MeloModel, open: (Music) -> Unit, signIn: () -> 
                     items(names) { song -> ItemRow(song.subtitle, "", song.imageUrl) { find(song.subtitle) } }
                 }
             }
+        }
         }
     }
 }

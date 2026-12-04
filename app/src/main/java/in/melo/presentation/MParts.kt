@@ -8,7 +8,11 @@
  */
 package `in`.melo.presentation
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -95,6 +99,24 @@ internal fun OneLine(text: String, style: TextStyle, color: Color = Color.White,
     Text(text, color = color, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier)
 }
 
+/** The phone's touch feedback: what is pressed sinks in a little. */
+@Composable
+internal fun Modifier.press(run: () -> Unit): Modifier {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val size by animateFloatAsState(if (pressed) 0.96f else 1f, label = "press")
+    return graphicsLayer { scaleX = size; scaleY = size }.clickable(interactionSource = source, indication = null, onClick = run)
+}
+
+/** A group letter in an accent frame, as in the phone's long lists. */
+@Composable
+internal fun LetterTile(letter: Char) {
+    Box(
+        Modifier.padding(horizontal = 16.dp, vertical = 8.dp).size(52.dp).border(2.dp, MAccent).padding(6.dp),
+        contentAlignment = Alignment.BottomStart,
+    ) { Text(letter.lowercase(), color = Color.White, style = W10Title) }
+}
+
 /** The large light headings with a line under the chosen one. */
 @Composable
 internal fun Pivot(labels: List<String>, chosen: Int, choose: (Int) -> Unit) {
@@ -152,7 +174,7 @@ internal fun Cover(url: String?, size: Dp, modifier: Modifier = Modifier) {
 @Composable
 internal fun ItemRow(title: String, subtitle: String, imageUrl: String?, run: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = run).padding(horizontal = 16.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth().press(run).padding(horizontal = 16.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -171,7 +193,7 @@ internal fun MusicRow(item: Music, open: (Music) -> Unit) = ItemRow(item.title, 
 @Composable
 internal fun ActionRow(glyph: Glyph, label: String, run: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = run).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().press(run).padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -185,8 +207,8 @@ internal fun Tiles(items: List<Music>, open: (Music) -> Unit) {
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(items.size) { index ->
             val item = items[index]
-            Column(Modifier.width(120.dp).clickable { open(item) }) {
-                Cover(item.imageUrl, 120.dp)
+            Column(Modifier.width(140.dp).press { open(item) }) {
+                Cover(item.imageUrl, 140.dp)
                 OneLine(item.title, W10Note, Color.White, Modifier.padding(top = 4.dp))
                 if (item.kind != MusicKind.Artist) OneLine(item.subtitle, W10Small, W10Grey)
             }

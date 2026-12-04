@@ -10,6 +10,10 @@ package `in`.melo.presentation
 
 import android.app.Activity
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -97,6 +101,13 @@ private fun MainPages(model: MeloModel, signIn: () -> Unit, equalizer: () -> Uni
         if (item.kind == MusicKind.Track) model.ui.playTrack(item) else opened = item
     }
 
+    // A new page slides in from the right, as on the phone.
+    val enter = remember { Animatable(1f) }
+    LaunchedEffect(page, opened?.id) {
+        enter.snapTo(0f)
+        enter.animateTo(1f, tween(220, easing = FastOutSlowInEasing))
+    }
+
     BackHandler(enabled = page != Page.Start) { go(Page.Start) }
     BackHandler(enabled = opened != null) { opened = null }
     BackHandler(enabled = drawer) { drawer = false }
@@ -118,7 +129,10 @@ private fun MainPages(model: MeloModel, signIn: () -> Unit, equalizer: () -> Uni
                 OneLine(title.uppercase(), W10Head, Color.White, Modifier.weight(1f))
                 IconButton(Glyph.Search, R.string.m_search) { go(Page.Search) }
             }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+            Box(Modifier.weight(1f).fillMaxWidth().graphicsLayer {
+                alpha = enter.value
+                translationX = (1f - enter.value) * 48.dp.toPx()
+            }) {
                 val detail = opened
                 if (detail != null) {
                     DetailPage(model, detail)
