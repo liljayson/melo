@@ -36,3 +36,14 @@ internal val W10Head = TextStyle(fontSize = BodySize, fontWeight = FontWeight.Se
 internal val W10Tab = TextStyle(fontSize = TabSize, fontWeight = FontWeight.Light)
 internal val W10Title = TextStyle(fontSize = TitleSize)
 internal val W10Cover = TextStyle(fontSize = CoverSize, fontWeight = FontWeight.Light)
+
+private val HubSize = 96.sp
+private val SectionSize = 42.sp
+private val EntrySize = 30.sp
+private val HeroSize = 26.sp
+
+internal val WpAccent = Color(0xFFA4004F)
+internal val WpHub = TextStyle(fontSize = HubSize, fontWeight = FontWeight.Light)
+internal val WpSection = TextStyle(fontSize = SectionSize, fontWeight = FontWeight.Light)
+internal val WpEntry = TextStyle(fontSize = EntrySize, fontWeight = FontWeight.Light)
+internal val WpHero = TextStyle(fontSize = HeroSize, fontWeight = FontWeight.Light)
