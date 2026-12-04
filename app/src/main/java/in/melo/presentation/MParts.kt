@@ -53,6 +53,7 @@ import `in`.melo.presentation.screens.W10Line
 import `in`.melo.presentation.screens.W10Note
 import `in`.melo.presentation.screens.W10Small
 import `in`.melo.presentation.screens.W10Tab
+import `in`.melo.presentation.screens.W10Title
 
 internal val MAccent = Color(0xFF0078D7)
 
