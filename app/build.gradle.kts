@@ -106,6 +106,16 @@ android {
         }
         buildTypes.getByName("release").signingConfig = signingConfigs.getByName("meloRelease")
     }
+    // A fixed key for debug builds, so that a new build installs over the last one. The key store
+    // is never committed: CI writes it from a repository secret.
+    System.getenv("MELO_DEBUG_KEYSTORE")?.let(::File)?.takeIf { it.isFile }?.let { keystore ->
+        signingConfigs.getByName("debug") {
+            storeFile = keystore
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
     // Release downloads: one APK per phone architecture next to the universal one the updater fetches.
     if (project.hasProperty("meloAbiSplits")) splits.abi {
         isEnable = true
