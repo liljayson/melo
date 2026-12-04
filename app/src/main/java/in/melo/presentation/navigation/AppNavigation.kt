@@ -28,7 +28,6 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import `in`.melo.presentation.screens.AlbumDetailScreen
 import `in`.melo.presentation.screens.ArtistDetailScreen
-import `in`.melo.presentation.screens.HomeScreen
 import `in`.melo.presentation.screens.YouTubeExploreScreen
 import `in`.melo.presentation.screens.LibraryScreen
 import `in`.melo.presentation.screens.PlaylistDetailScreen
@@ -72,7 +71,7 @@ fun AppNavigation(
         popEnterTransition = { transitions.enter(initialState.destination.route, targetState.destination.route, isPop = true) },
         popExitTransition = { transitions.exit(initialState.destination.route, targetState.destination.route, isPop = true) },
     ) {
-        composable(Screen.Home.route) { HomeScreen(model, navController, paddingValues) }
+        composable(Screen.Home.route) { `in`.melo.presentation.screens.TileStartScreen(model, navController, paddingValues) }
         composable(Screen.Explore.route) { YouTubeExploreScreen(model, navController, paddingValues) }
         composable(Screen.Search.route) { SearchScreen(model, navController, paddingValues, onSearchBarActiveChange) }
         composable(Screen.Library.route) { LibraryScreen(model, navController, paddingValues) }
