@@ -71,7 +71,7 @@ fun AppNavigation(
         popEnterTransition = { transitions.enter(initialState.destination.route, targetState.destination.route, isPop = true) },
         popExitTransition = { transitions.exit(initialState.destination.route, targetState.destination.route, isPop = true) },
     ) {
-        composable(Screen.Home.route) { `in`.melo.presentation.screens.TileStartScreen(model, navController, paddingValues) }
+        composable(Screen.Home.route) { `in`.melo.presentation.screens.HomeScreen(model, navController, paddingValues) }
         composable(Screen.Explore.route) { YouTubeExploreScreen(model, navController, paddingValues) }
         composable(Screen.Search.route) { SearchScreen(model, navController, paddingValues, onSearchBarActiveChange) }
         composable(Screen.Library.route) { LibraryScreen(model, navController, paddingValues) }

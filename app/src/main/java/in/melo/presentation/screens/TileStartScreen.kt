@@ -17,7 +17,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -57,16 +56,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavHostController
 import `in`.melo.MeloModel
 import `in`.melo.R
 import `in`.melo.data.Music
-import `in`.melo.presentation.components.MiniPlayerHeight
+import `in`.melo.data.MusicKind
 import `in`.melo.presentation.components.SmartImage
-import `in`.melo.presentation.navigation.Screen
-import `in`.melo.presentation.navigation.navigateSafely
-import `in`.melo.presentation.navigation.navigateToTopLevelSafely
-import `in`.melo.presentation.navigation.openMusic
 
 private const val COLUMNS = 6
 private const val PREFS = "tile_start"
@@ -80,10 +74,9 @@ private data class Tile(val id: String, val size: TileSize)
 private data class TileContent(val label: String, val open: () -> Unit, val music: Music? = null)
 
 private val defaultTiles = listOf(
-    Tile("recent0", TileSize.W), Tile("library", TileSize.M),
-    Tile("search", TileSize.M), Tile("recent1", TileSize.M), Tile("recent2", TileSize.M),
-    Tile("recent3", TileSize.W), Tile("explore", TileSize.M),
-    Tile("history", TileSize.M), Tile("equalizer", TileSize.M), Tile("settings", TileSize.M),
+    Tile("recent0", TileSize.W), Tile("search", TileSize.M),
+    Tile("player", TileSize.M), Tile("recent1", TileSize.M), Tile("recent2", TileSize.M),
+    Tile("recent3", TileSize.M), Tile("recent4", TileSize.M),
 )
 
 private fun loadTiles(context: Context): List<Tile> {
@@ -130,7 +123,7 @@ private fun pack(tiles: List<Tile>): Map<String, Pair<Int, Int>> {
 
 /** A start screen of tiles: tap to open, hold to drag and resize. */
 @Composable
-fun TileStartScreen(model: MeloModel, navController: NavHostController, paddingValues: PaddingValues) {
+fun TileStartScreen(model: MeloModel, openSearch: () -> Unit, openPlayer: () -> Unit) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
     val recent by model.recent.collectAsStateWithLifecycle()
@@ -139,18 +132,13 @@ fun TileStartScreen(model: MeloModel, navController: NavHostController, paddingV
     var selected by remember { mutableStateOf<String?>(null) }
     var dragged by remember { mutableStateOf<String?>(null) }
 
-    fun page(label: String, route: String, topLevel: Boolean) = TileContent(label, {
-        if (topLevel) navController.navigateToTopLevelSafely(route) else navController.navigateSafely(route)
-    })
+    val searchLabel = stringResource(R.string.common_search)
+    val playerLabel = stringResource(R.string.player_now_playing)
     val contents = buildMap {
-        put("library", page(stringResource(R.string.nav_bar_library), Screen.Library.route, true))
-        put("search", page(stringResource(R.string.nav_bar_search), Screen.Search.route, true))
-        put("explore", page(stringResource(R.string.nav_bar_explore), Screen.Explore.route, true))
-        put("history", page(stringResource(R.string.history_title), Screen.History.route, false))
-        put("equalizer", page(stringResource(R.string.pipeline_equalizer), Screen.Equalizer.route, false))
-        put("settings", page(stringResource(R.string.common_settings), Screen.Settings.route, false))
-        recent.take(4).forEachIndexed { index, item ->
-            put("recent$index", TileContent(item.title, { navController.openMusic(model.ui, item) }, item))
+        put("search", TileContent(searchLabel, openSearch))
+        put("player", TileContent(playerLabel, openPlayer))
+        recent.filter { it.kind == MusicKind.Track }.take(5).forEachIndexed { index, item ->
+            put("recent$index", TileContent(item.title, { model.ui.playTrack(item); openPlayer() }, item))
         }
     }
     val visible = tiles.filter { it.id in contents }
@@ -165,7 +153,7 @@ fun TileStartScreen(model: MeloModel, navController: NavHostController, paddingV
             .background(Brush.linearGradient(listOf(colors.primaryContainer, colors.surface)))
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(start = 8.dp, end = 8.dp, top = 24.dp, bottom = paddingValues.calculateBottomPadding() + MiniPlayerHeight + 16.dp),
+            .padding(start = 8.dp, end = 8.dp, top = 24.dp, bottom = 16.dp),
     ) {
         Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.weight(1f))

@@ -28,7 +28,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import `in`.melo.presentation.MeloMain
+import `in`.melo.presentation.SimpleApp
 import `in`.melo.data.model.Song
 import `in`.melo.data.LocalLibrary
 import `in`.melo.data.preferences.AppSettings
@@ -163,7 +163,7 @@ class MainActivity : ComponentActivity() {
                         darkness = settings.glassTintDarkness,
                     ),
                 ) {
-                    MeloMain(model, sharedLink) { pendingSharedLink.value = null }
+                    SimpleApp(model)
                     `in`.melo.update.UpdatePrompt()
                 }
             }
