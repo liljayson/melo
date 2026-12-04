@@ -280,6 +280,7 @@ class MeloModel(private val app: Application) : AndroidViewModel(app) {
      * are also liked on YouTube Music.
      */
     private val youTubeLikes = MutableStateFlow(decodePins(preferences.getString(KEY_YOUTUBE_LIKES, null)))
+    val likedTracks get() = youTubeLikes.asStateFlow()
 
     private val mutableDiscovery = MutableStateFlow(Discovery())
     val discovery = mutableDiscovery.asStateFlow()

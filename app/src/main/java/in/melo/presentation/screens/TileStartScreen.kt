@@ -12,13 +12,14 @@ import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,9 +29,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -41,7 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -55,41 +54,32 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import `in`.melo.MeloModel
 import `in`.melo.R
-import `in`.melo.data.Music
-import `in`.melo.data.MusicKind
-import `in`.melo.presentation.components.SmartImage
 
 private const val COLUMNS = 6
 private const val PREFS = "tile_start"
-private const val KEY = "layout"
+private const val KEY = "layout_w10"
 
 /** Tile sizes in grid cells: small, medium and wide. */
 private enum class TileSize(val w: Int, val h: Int) { S(1, 1), M(2, 2), W(4, 2) }
 
 private data class Tile(val id: String, val size: TileSize)
 
-private data class TileContent(val label: String, val open: () -> Unit, val music: Music? = null)
+private data class TileContent(val label: String, val open: () -> Unit)
 
 private val defaultTiles = listOf(
-    Tile("recent0", TileSize.W), Tile("search", TileSize.M),
-    Tile("player", TileSize.M), Tile("recent1", TileSize.M), Tile("recent2", TileSize.M),
-    Tile("recent3", TileSize.M), Tile("recent4", TileSize.M),
+    Tile("continue", TileSize.W), Tile("library", TileSize.M), Tile("search", TileSize.M),
+    Tile("liked", TileSize.M), Tile("playlists", TileSize.M), Tile("mix", TileSize.W),
+    Tile("downloads", TileSize.M), Tile("new", TileSize.M),
 )
 
 private fun loadTiles(context: Context): List<Tile> {
-    val saved = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
-        ?.split(',')
-        ?.mapNotNull { entry ->
-            val id = entry.substringBefore(':')
-            val size = TileSize.entries.firstOrNull { it.name == entry.substringAfter(':') }
-            if (size != null && defaultTiles.any { it.id == id }) Tile(id, size) else null
-        }
-        ?.distinctBy(Tile::id)
-        .orEmpty()
-    return saved + defaultTiles.filter { tile -> saved.none { it.id == tile.id } }
+    val saved = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null) ?: return defaultTiles
+    return saved.split(',').mapNotNull { entry ->
+        val id = entry.substringBefore(':')
+        val size = TileSize.entries.firstOrNull { it.name == entry.substringAfter(':') }
+        if (size != null && defaultTiles.any { it.id == id }) Tile(id, size) else null
+    }.distinctBy(Tile::id)
 }
 
 private fun saveTiles(context: Context, tiles: List<Tile>) {
@@ -121,63 +111,48 @@ private fun pack(tiles: List<Tile>): Map<String, Pair<Int, Int>> {
     return result
 }
 
-/** A start screen of tiles: tap to open, hold to drag and resize. */
+/** The start screen of the design: tap a tile to open it, hold to drag, resize or unpin. */
 @Composable
-fun TileStartScreen(model: MeloModel, openSearch: () -> Unit, openPlayer: () -> Unit) {
+fun TileStartScreen(actions: Map<String, () -> Unit>) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
-    val recent by model.recent.collectAsStateWithLifecycle()
     var tiles by remember { mutableStateOf(loadTiles(context)) }
     var editing by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<String?>(null) }
     var dragged by remember { mutableStateOf<String?>(null) }
 
-    val searchLabel = stringResource(R.string.common_search)
-    val playerLabel = stringResource(R.string.player_now_playing)
-    val contents = buildMap {
-        put("search", TileContent(searchLabel, openSearch))
-        put("player", TileContent(playerLabel, openPlayer))
-        recent.filter { it.kind == MusicKind.Track }.take(5).forEachIndexed { index, item ->
-            put("recent$index", TileContent(item.title, { model.ui.playTrack(item); openPlayer() }, item))
-        }
-    }
+    val labels = mapOf(
+        "continue" to stringResource(R.string.w10_continue), "library" to stringResource(R.string.w10_library),
+        "search" to stringResource(R.string.w10_search), "liked" to stringResource(R.string.w10_liked),
+        "playlists" to stringResource(R.string.w10_playlists), "mix" to stringResource(R.string.w10_mix),
+        "downloads" to stringResource(R.string.w10_downloads), "new" to stringResource(R.string.w10_new),
+    )
+    val contents = labels.mapValues { (id, label) -> TileContent(label) { actions[id]?.invoke() } }
     val visible = tiles.filter { it.id in contents }
     val positions = pack(visible)
     val currentVisible by rememberUpdatedState(visible)
     val currentPositions by rememberUpdatedState(positions)
-    val colors = MaterialTheme.colorScheme
 
+    Column(Modifier.fillMaxSize()) {
     Column(
         Modifier
-            .fillMaxSize()
-            .background(Brush.linearGradient(listOf(colors.primaryContainer, colors.surface)))
+            .weight(1f)
+            .fillMaxWidth()
+            .background(W10Gradient)
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(start = 8.dp, end = 8.dp, top = 24.dp, bottom = 16.dp),
+            .padding(start = 8.dp, end = 8.dp, top = 40.dp, bottom = 8.dp),
     ) {
-        Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-            Spacer(Modifier.weight(1f))
-            val chosen = selected
-            if (editing) {
-                if (chosen != null) {
-                    TextButton(onClick = {
-                        tiles = tiles.map { tile ->
-                            if (tile.id != chosen) tile
-                            else tile.copy(size = TileSize.entries[(tile.size.ordinal + 1) % TileSize.entries.size])
-                        }
-                        saveTiles(context, tiles)
-                    }) { Text(stringResource(R.string.audio_cache_sort_size)) }
-                }
-                TextButton(onClick = { editing = false; selected = null }) { Text(stringResource(R.string.common_done)) }
-            }
-        }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val gap = 4.dp
             val cell = (maxWidth - gap * (COLUMNS - 1)) / COLUMNS
             val step = cell + gap
+            val rowHeight = cell * 0.93f
+            val rowStep = rowHeight + gap
             val stepPx = with(LocalDensity.current) { step.toPx() }
+            val rowPx = with(LocalDensity.current) { rowStep.toPx() }
             val rows = visible.maxOfOrNull { positions.getValue(it.id).second + it.size.h } ?: 0
-            Box(Modifier.fillMaxWidth().height(step * rows)) {
+            Box(Modifier.fillMaxWidth().height(rowStep * rows)) {
                 visible.forEach { tile ->
                     key(tile.id) {
                         val content = contents.getValue(tile.id)
@@ -188,15 +163,15 @@ fun TileStartScreen(model: MeloModel, openSearch: () -> Unit, openPlayer: () -> 
                         }
                         Box(
                             Modifier
-                                .offset(x = step * column, y = step * row)
+                                .offset(x = step * column, y = rowStep * row)
                                 .size(
                                     width = cell * tile.size.w + gap * (tile.size.w - 1),
-                                    height = cell * tile.size.h + gap * (tile.size.h - 1),
+                                    height = rowHeight * tile.size.h + gap * (tile.size.h - 1),
                                 )
                                 .zIndex(if (dragged == tile.id) 1f else 0f)
-                                .background(colors.primary.copy(alpha = if (dragged == tile.id) 1f else 0.85f))
+                                .background(W10Accent.copy(alpha = if (dragged == tile.id) 1f else 0.85f))
                                 .then(
-                                    if (editing && selected == tile.id) Modifier.border(BorderStroke(3.dp, colors.onSurface))
+                                    if (editing && selected == tile.id) Modifier.border(BorderStroke(3.dp, Color.White))
                                     else Modifier,
                                 )
                                 .semantics(mergeDescendants = true) {
@@ -207,13 +182,13 @@ fun TileStartScreen(model: MeloModel, openSearch: () -> Unit, openPlayer: () -> 
                                     // The empty long press keeps a held tile from also counting as a tap.
                                     detectTapGestures(onLongPress = {}, onTap = { tap() })
                                 }
-                                .pointerInput(tile.id, stepPx) {
+                                .pointerInput(tile.id, stepPx, rowPx) {
                                     var pointer = Offset.Zero
                                     var lastOver: String? = null
                                     detectDragGesturesAfterLongPress(
                                         onDragStart = { start ->
                                             val (c, r) = currentPositions.getValue(tile.id)
-                                            pointer = Offset(c * stepPx, r * stepPx) + start
+                                            pointer = Offset(c * stepPx, r * rowPx) + start
                                             lastOver = null
                                             editing = true
                                             selected = tile.id
@@ -226,7 +201,7 @@ fun TileStartScreen(model: MeloModel, openSearch: () -> Unit, openPlayer: () -> 
                                             val over = currentVisible.firstOrNull { other ->
                                                 val (c, r) = currentPositions.getValue(other.id)
                                                 pointer.x >= c * stepPx && pointer.x < (c + other.size.w) * stepPx &&
-                                                    pointer.y >= r * stepPx && pointer.y < (r + other.size.h) * stepPx
+                                                    pointer.y >= r * rowPx && pointer.y < (r + other.size.h) * rowPx
                                             }?.id
                                             if (over != null && over != tile.id && over != lastOver) {
                                                 val list = tiles.toMutableList()
@@ -242,24 +217,13 @@ fun TileStartScreen(model: MeloModel, openSearch: () -> Unit, openPlayer: () -> 
                                     )
                                 },
                         ) {
-                            val music = content.music
-                            if (music != null) {
-                                SmartImage(
-                                    model = music.imageUrl ?: music.artwork.takeIf { it != 0 },
-                                    contentDescription = null,
-                                    modifier = Modifier.fillMaxSize(),
-                                )
-                            }
                             Text(
                                 text = if (tile.size == TileSize.S) content.label.take(1) else content.label,
-                                color = colors.onPrimary,
-                                style = MaterialTheme.typography.labelLarge,
+                                color = Color.White,
+                                style = W10Small,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier
-                                    .align(Alignment.BottomStart)
-                                    .then(if (music != null) Modifier.fillMaxWidth().background(colors.primary.copy(alpha = 0.85f)) else Modifier)
-                                    .padding(8.dp),
+                                modifier = Modifier.align(Alignment.BottomStart).padding(8.dp),
                             )
                         }
                     }
@@ -267,4 +231,41 @@ fun TileStartScreen(model: MeloModel, openSearch: () -> Unit, openPlayer: () -> 
             }
         }
     }
+    Column(Modifier.fillMaxWidth().background(W10Bar).padding(8.dp)) {
+        Text(
+            stringResource(if (editing) R.string.w10_hint_drag else R.string.w10_hint_hold),
+            color = W10Grey,
+            style = W10Small,
+        )
+        if (editing) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)) {
+                val chosen = selected?.takeIf { id -> tiles.any { it.id == id } }
+                if (chosen != null) {
+                    BarButton(stringResource(R.string.w10_size)) {
+                        tiles = tiles.map { tile ->
+                            if (tile.id != chosen) tile
+                            else tile.copy(size = TileSize.entries[(tile.size.ordinal + 1) % TileSize.entries.size])
+                        }
+                        saveTiles(context, tiles)
+                    }
+                    BarButton(stringResource(R.string.w10_unpin)) {
+                        tiles = tiles.filterNot { it.id == chosen }
+                        selected = null
+                        saveTiles(context, tiles)
+                    }
+                }
+                BarButton(stringResource(R.string.w10_reset)) { tiles = defaultTiles; selected = null; saveTiles(context, tiles) }
+                BarButton(stringResource(R.string.w10_done)) { editing = false; selected = null }
+            }
+        }
+    }
+    }
+}
+
+@Composable
+private fun BarButton(label: String, run: () -> Unit) {
+    Box(
+        Modifier.height(44.dp).background(W10Button).clickable(onClick = run).padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(label, color = Color.White, style = W10Small, maxLines = 1) }
 }

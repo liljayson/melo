@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w10_continue">Continuar ouvindo</string>
+    <string name="w10_library">Biblioteca</string>
+    <string name="w10_search">Buscar</string>
+    <string name="w10_liked">Curtidas</string>
+    <string name="w10_playlists">Playlists</string>
+    <string name="w10_mix">Mix do dia</string>
+    <string name="w10_downloads">Downloads</string>
+    <string name="w10_new">Novidades</string>
+    <string name="w10_now">TOCANDO AGORA</string>
+    <string name="w10_music">MÚSICA</string>
+    <string name="w10_songs">Músicas</string>
+    <string name="w10_albums">Álbuns</string>
+    <string name="w10_artists">Artistas</string>
+    <string name="w10_size">Tamanho</string>
+    <string name="w10_unpin">Desafixar</string>
+    <string name="w10_reset">Redefinir</string>
+    <string name="w10_done">Concluir</string>
+    <string name="w10_hint_hold">Segure um bloco para organizar.</string>
+    <string name="w10_hint_drag">Arraste para mover.</string>
+    <string name="w10_soon">Em breve</string>
+    <string name="w10_empty">Nada aqui ainda.</string>
+    <string name="w10_menu">Menu</string>
+    <string name="w10_more">Mais</string>
+    <string name="w10_like">Curtir</string>
+    <string name="w10_settings">Configurações</string>
+</resources>
